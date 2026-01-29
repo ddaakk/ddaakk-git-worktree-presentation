@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Presentation } from "@/components/Presentation";
 import {
   Slide,
@@ -14,6 +15,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 export default function Home() {
+  const [markdown, setMarkdown] = useState("");
+
+  useEffect(() => {
+    fetch("/markdown.md")
+      .then((res) => res.text())
+      .then(setMarkdown)
+      .catch(() => setMarkdown("마크다운을 불러올 수 없습니다."));
+  }, []);
   const slides = [
     // Slide 1: Title
     <Slide key="1" variant="title">
@@ -603,5 +612,5 @@ gc.reflogExpireUnreachable = 30 days`}
     </Slide>,
   ];
 
-  return <Presentation slides={slides} />;
+  return <Presentation slides={slides} markdown={markdown} />;
 }
