@@ -1,0 +1,152 @@
+"use client";
+
+import { useState, useEffect, useCallback, ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { ChevronLeft, ChevronRight, Home, Grid } from "lucide-react";
+
+interface PresentationProps {
+  slides: ReactNode[];
+}
+
+export function Presentation({ slides }: PresentationProps) {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [showOverview, setShowOverview] = useState(false);
+  const totalSlides = slides.length;
+
+  const goToSlide = useCallback((index: number) => {
+    if (index >= 0 && index < totalSlides) {
+      setCurrentSlide(index);
+      setShowOverview(false);
+    }
+  }, [totalSlides]);
+
+  const nextSlide = useCallback(() => {
+    goToSlide(currentSlide + 1);
+  }, [currentSlide, goToSlide]);
+
+  const prevSlide = useCallback(() => {
+    goToSlide(currentSlide - 1);
+  }, [currentSlide, goToSlide]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        goToSlide(totalSlides - 1);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setShowOverview(!showOverview);
+      } else if (e.key >= "1" && e.key <= "9") {
+        const num = parseInt(e.key) - 1;
+        if (num < totalSlides) {
+          goToSlide(num);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [nextSlide, prevSlide, goToSlide, totalSlides, showOverview]);
+
+  const progress = ((currentSlide + 1) / totalSlides) * 100;
+
+  if (showOverview) {
+    return (
+      <div className="h-screen w-screen bg-slate-100 p-8 overflow-auto">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-bold text-slate-800">슬라이드 개요</h2>
+            <Button
+              variant="outline"
+              onClick={() => setShowOverview(false)}
+              className="gap-2"
+            >
+              <ChevronLeft className="w-4 h-4" /> 돌아가기
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {slides.map((slide, index) => (
+              <button
+                key={index}
+                onClick={() => goToSlide(index)}
+                className={`aspect-video rounded-lg overflow-hidden border-2 transition-all hover:scale-105 hover:shadow-lg ${
+                  index === currentSlide
+                    ? "border-orange-500 shadow-md"
+                    : "border-slate-200"
+                }`}
+              >
+                <div className="w-full h-full transform scale-[0.25] origin-top-left" style={{ width: '400%', height: '400%' }}>
+                  {slide}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-white overflow-hidden">
+      {/* Main slide area */}
+      <div className="flex-1 relative overflow-hidden">
+        {slides[currentSlide]}
+      </div>
+
+      {/* Navigation bar */}
+      <div className="h-16 bg-slate-50 border-t border-slate-200 flex items-center px-6 gap-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => goToSlide(0)}
+          disabled={currentSlide === 0}
+        >
+          <Home className="w-5 h-5" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={prevSlide}
+          disabled={currentSlide === 0}
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </Button>
+
+        <div className="flex-1 flex items-center gap-4">
+          <Progress value={progress} className="flex-1 h-2" />
+          <span className="text-sm text-slate-600 font-medium min-w-[60px] text-right">
+            {currentSlide + 1} / {totalSlides}
+          </span>
+        </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={nextSlide}
+          disabled={currentSlide === totalSlides - 1}
+        >
+          <ChevronRight className="w-5 h-5" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowOverview(true)}
+        >
+          <Grid className="w-5 h-5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
