@@ -209,7 +209,7 @@ Git Worktree는 알고 나면 "이걸 왜 이제야 알았지?" 싶은 기능입
 `git clone --bare git@github.com:org/awesome-api.git awesome-api.git`  
 “이 레포를 작업용 말고, 보관용 Git 저장소로만 가져와줘”
 
-![alt text](<image-1.png>)
+![alt text](image-1.png)
 
 bare 레포는 worktree를 더 나아가서 사용하는 방법이에요.
 - git status        # ❌ fatal: this operation must be run in a work tree
