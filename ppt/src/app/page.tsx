@@ -462,6 +462,7 @@ git worktree add ../repo-review origin/feature/refactor-api`}
             <p className="text-slate-700">
               &quot;이 레포를 작업용 말고, <Highlight>보관용 Git 저장소</Highlight>로만 가져와줘&quot;
             </p>
+            <ImageBox src="/images/image-1.png" alt="bare repo 구조" />
             <div className="bg-slate-100 p-4 rounded-lg">
               <p className="text-slate-600 text-sm">
                 <strong>사람은 일 안 하고, Git만 일하는 공간</strong>이라고 생각하면 됩니다.
